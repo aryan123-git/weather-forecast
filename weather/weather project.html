@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEMO - Farmer Advisory Tool</title>
+    <style>
+        :root {
+            --bg-primary: #1a1c1e;
+            --bg-secondary: #272a2e;
+            --text-primary: #e6e6e6;
+            --accent-green: #6bc96b;
+            --accent-danger: #ff6b6b;
+            --accent-warning: #f4c430;
+        }
+
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-green);
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        input {
+            padding: 10px;
+            width: 70%;
+            border-radius: 4px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: var(--accent-green);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .advisory {
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+
+        .danger {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 4px solid var(--accent-danger);
+        }
+
+        .warning {
+            background: rgba(244, 196, 48, 0.2);
+            border-left: 4px solid var(--accent-warning);
+        }
+
+        .success {
+            background: rgba(107, 201, 107, 0.2);
+            border-left: 4px solid var(--accent-green);
+        }
+    </style>
+</head>
+
+<body>
+    <div className="container">
+        <h1>🌱 Sammunnata Kisan</h1>
+        <p style="text-align: center; opacity: 0.7;">Advanced Weather Analytics & Advisory System for Farmers</p>
+
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <input type="text" id="cityInput" placeholder="Enter City (e.g., Delhi)...">
+            <button onclick="searchWeather()">Search</button>
+        </div>
+
+        <div id="resultArea" style="display: none;">
+            <div className="grid">
+                <div class="card">
+                    <h2>Current Weather</h2>
+                    <div id="weatherMetrics"></div>
+                </div>
+                <div class="card">
+                    <h2>Advisories</h2>
+                    <div id="advisoryList"></div>
+                    <button onclick="window.print()"
+                        style="margin-top: 1rem; background: #555; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">📄
+                        Download Advisory PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📜 Recent Search History</h2>
+            <div id="historyList" style="color: #888; font-style: italic;">No recent searches</div>
+        </div>
+    </div>
+
+    <script>
+        let searchHistory = [];
+
+        function searchWeather() {
+            const city = document.getElementById('cityInput').value;
+            if (!city) return;
+
+            // Mock Data Generation (Calibrated for Winter)
+            const temp = Math.floor(Math.random() * 13) + 15; // 15-28C (Winter Range)
+            const humidity = Math.floor(Math.random() * 50) + 40; // 40-90%
+            const wind = Math.floor(Math.random() * 25); // 0-25 km/h
+            const rain = Math.floor(Math.random() * 100);
+
+            // Update History
+            const historyItem = { city, temp, time: new Date().toLocaleTimeString() };
+            searchHistory.unshift(historyItem);
+            if (searchHistory.length > 5) searchHistory.pop();
+            renderHistory();
+
+            // Display
+            document.getElementById('resultArea').style.display = 'block';
+            document.getElementById('weatherMetrics').innerHTML = `
+                <p><strong>Location:</strong> ${city}</p>
+                <p><strong>Temp:</strong> ${temp}°C</p>
+                <p><strong>Humidity:</strong> ${humidity}%</p>
+                <p><strong>Wind:</strong> ${wind} km/h</p>
+                <p><strong>Rain Probability:</strong> ${rain}%</p>
+            `;
+
+            // Logic
+            let html = '';
+            if (rain > 60) html += '<div class="advisory danger">High Rain Chance: Delay Irrigation.</div>';
+            if (temp > 35) html += '<div class="advisory warning">High Temp: Increase Irrigation.</div>';
+            if (wind > 15) html += '<div class="advisory danger">High Wind: Do NOT Spray Pesticides.</div>';
+            if (humidity > 80) html += '<div class="advisory warning">High Humidity: Check for Fungi.</div>';
+            if (rain < 20 && wind < 10 && temp < 30) html += '<div class="advisory success">Good conditions for spraying.</div>';
+
+            document.getElementById('advisoryList').innerHTML = html || '<div class="advisory">Conditions Stable.</div>';
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (searchHistory.length === 0) return;
+
+            list.innerHTML = searchHistory.map(item => `
+                <div style="padding: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between;">
+                    <span>${item.city}</span>
+                    <span style="font-weight: bold;">${item.temp}°C</span>
+                </div>
+            `).join('');
+            list.style.color = 'var(--text-primary)';
+            list.style.fontStyle = 'normal';
+        }
+    </script>
+</body>
+
+</html>
